@@ -110,4 +110,5 @@ prices.
 1. Update the version in `pyproject.toml` and `src/memferry/__init__.py`, and move the
    **Unreleased** entries in the changelog under the new version.
 2. `uv build`, then check that `dist/` contains only the package.
-3. Tag `vX.Y.Z` and publish with `uv publish` (trusted publishing preferred).
+3. Push a `vX.Y.Z` tag. The `Release` workflow checks that the tag matches the version,
+   runs the tests, builds and publishes to PyPI with trusted publishing (no token).

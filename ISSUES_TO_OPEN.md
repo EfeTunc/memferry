@@ -1,4 +1,6 @@
-# Issues to open after the first push
+# Starter issues
+
+These were opened as issues #1–#10 on 2026-12-04; this file keeps the original drafts.
 
 These are drafts of starter issues, ready to copy into GitHub. Each one is scoped so a
 newcomer can finish it in an afternoon or two, points at the files to touch, and says
