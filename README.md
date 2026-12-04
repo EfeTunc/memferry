@@ -93,6 +93,7 @@ for what changed. Add `--no-cache` to turn caching off.
 | **ChatGPT** | Settings → Data controls → Export data. A download link arrives by email. | A `.zip` with `conversations.json` |
 | **Claude** | Settings → Privacy → Export data. A download link arrives by email. | A `.zip` with `conversations.json`, and in some exports also `memories.json` and `projects.json` |
 | **Gemini** | [Google Takeout](https://takeout.google.com): click *Deselect all*, then select **My Activity**. Under *All activity data included*, keep only **Gemini Apps**. Under *Multiple formats*, choose **JSON**. | A `.zip` with `Takeout/My Activity/Gemini Apps/MyActivity.json` |
+| **Microsoft Copilot** | [Microsoft Privacy Dashboard](https://account.microsoft.com/privacy/) → your Copilot activity history → download/export. | CSV files such as `copilot-activity-history.csv` and `copilot-chat-activity.csv`; select the exported folder or `.zip` |
 
 You can point memferry at the `.zip` file or at the unzipped folder; it works out which
 assistant the export came from.
@@ -134,7 +135,7 @@ memferry extract <export>... -o FILE      write FILE (.json) and FILE (.md)
     --since YYYY-MM-DD                    only use conversations from this date on
     --redact / --no-redact                strip personal data (default: on)
     --yes                                 don't ask before paid API calls
-    --source chatgpt|claude|gemini        skip auto-detection
+    --source chatgpt|claude|gemini|copilot  skip auto-detection
 memferry render FILE --to claude|chatgpt|gemini|markdown [-o OUT] [--max-chars N]
 memferry merge A.json B.json ... -o FILE  deduplicate and merge
 ```

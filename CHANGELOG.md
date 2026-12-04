@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Microsoft Copilot Privacy Dashboard CSV parser for the activity-history and chat-activity
+  layouts, including both documented timestamp formats and quoted multiline messages.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.

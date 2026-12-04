@@ -71,7 +71,10 @@ def _fmt_date(d: datetime | None) -> str:
 
 
 SourceOpt = typer.Option(
-    None, "--source", "-s", help="Force the source: chatgpt, claude or gemini (default: detect)."
+    None,
+    "--source",
+    "-s",
+    help="Force the source: chatgpt, claude, gemini or copilot (default: detect).",
 )
 
 
@@ -117,7 +120,7 @@ def inspect(
 def _check_source(source: str | None) -> Source | None:
     if source is None:
         return None
-    if source not in ("chatgpt", "claude", "gemini"):
+    if source not in ("chatgpt", "claude", "gemini", "copilot"):
         raise _fail(f"--source must be chatgpt, claude or gemini, not {source!r}")
     return source  # type: ignore[return-value]
 

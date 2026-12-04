@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import re
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -16,6 +18,14 @@ MAX_MEMBER_BYTES = 2 * 1024**3  # refuse single files bigger than 2 GiB (zip bom
 
 class ExportError(Exception):
     """The input could not be read as an export."""
+
+
+class CsvRows(list[dict[str, str]]):
+    """CSV rows plus the original header, which remains available for empty files."""
+
+    def __init__(self, fieldnames: Sequence[str] | None = None) -> None:
+        super().__init__()
+        self.fieldnames = list(fieldnames or [])
 
 
 class ExportReader:
@@ -70,6 +80,22 @@ class ExportReader:
             return json.loads(raw.decode("utf-8-sig"))
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise ExportError(f"{name} is not valid JSON: {e}") from e
+
+    def read_csv(self, name: str) -> CsvRows:
+        """Read a UTF-8 CSV with a header, preserving newlines inside quoted fields."""
+        raw = self.read_bytes(name)
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as e:
+            raise ExportError(f"{name} is not valid UTF-8 CSV: {e}") from e
+        try:
+            reader = csv.DictReader(io.StringIO(text, newline=""))
+            rows = CsvRows(reader.fieldnames)
+            for raw_row in reader:
+                rows.append({key: value or "" for key, value in raw_row.items() if key is not None})
+            return rows
+        except csv.Error as e:
+            raise ExportError(f"{name} is not valid CSV: {e}") from e
 
     def json_names(self) -> Iterator[str]:
         for n in self.names():
