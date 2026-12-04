@@ -45,7 +45,9 @@ def parse(reader: ExportReader) -> ParsedExport:
             try:
                 conv = _parse_conversation(raw)
             except Exception as e:  # defensive
-                result.warnings.append(f"{name}[{i}]: could not parse ({e.__class__.__name__}: {e})")
+                result.warnings.append(
+                    f"{name}[{i}]: could not parse ({e.__class__.__name__}: {e})"
+                )
                 continue
             if conv.messages:
                 result.conversations.append(conv)
@@ -126,7 +128,8 @@ def _project_memories(projects: list[dict[str, Any]]) -> list[NativeMemory]:
         name = p.get("name") if isinstance(p.get("name"), str) else None
         if not name or p.get("is_starter_project"):
             continue
-        desc = p.get("description") if isinstance(p.get("description"), str) else ""
+        raw_desc = p.get("description")
+        desc = raw_desc if isinstance(raw_desc, str) else ""
         text = f"Project '{name}'" + (f": {desc.strip()}" if desc.strip() else "")
         out.append(
             NativeMemory(
@@ -177,7 +180,9 @@ def _read_memories(
             if isinstance(general, str) and general.strip():
                 out.append(
                     NativeMemory(
-                        source="claude", kind="context", text=general.strip(),
+                        source="claude",
+                        kind="context",
+                        text=general.strip(),
                         label="Claude memory",
                     )
                 )
@@ -187,7 +192,10 @@ def _read_memories(
                     if isinstance(text, str) and text.strip():
                         out.append(
                             NativeMemory(
-                                source="claude", kind="project", text=text.strip(), ref=uuid,
+                                source="claude",
+                                kind="project",
+                                text=text.strip(),
+                                ref=uuid,
                                 label=f"Claude project memory: {names.get(uuid, uuid)}",
                             )
                         )

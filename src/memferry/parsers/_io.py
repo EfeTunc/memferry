@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, ClassVar
 
 MAX_MEMBER_BYTES = 2 * 1024**3  # refuse single files bigger than 2 GiB (zip bomb guard)
 
@@ -98,7 +98,20 @@ def parse_time(value: Any) -> datetime | None:
 
 
 class _TextExtractor(HTMLParser):
-    _BLOCK = {"p", "br", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "pre"}
+    _BLOCK: ClassVar[set[str]] = {
+        "p",
+        "br",
+        "div",
+        "li",
+        "tr",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "pre",
+    }
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)

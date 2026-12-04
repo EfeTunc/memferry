@@ -73,13 +73,13 @@ def parse(reader: ExportReader) -> ParsedExport:
     groups: dict[str, list[tuple[Any, list[Message]]]] = defaultdict(list)
     unreadable = 0
     day_grouped = 0
-    for e in entries:
-        msgs = _entry_messages(e)
+    for entry in entries:
+        msgs = _entry_messages(entry)
         if not msgs:
             unreadable += 1
             continue
-        match = _CONV_ID.search(str(e.get("titleUrl") or ""))
-        when = parse_time(e.get("time"))
+        match = _CONV_ID.search(str(entry.get("titleUrl") or ""))
+        when = parse_time(entry.get("time"))
         if match:
             key = match.group(1)
         else:

@@ -45,8 +45,17 @@ PROFILE_VERSION = "1"  # version of memferry's metadata profile on top of PAM
 EXTRACTOR = f"memferry/{__version__}"
 
 MemoryType = Literal[
-    "fact", "preference", "skill", "context", "relationship", "goal",
-    "instruction", "identity", "environment", "project", "custom",
+    "fact",
+    "preference",
+    "skill",
+    "context",
+    "relationship",
+    "goal",
+    "instruction",
+    "identity",
+    "environment",
+    "project",
+    "custom",
 ]
 Section = Literal["identity", "preferences", "projects", "people", "facts"]
 SECTIONS: tuple[Section, ...] = ("identity", "preferences", "projects", "people", "facts")
@@ -58,11 +67,17 @@ SECTION_TITLES: dict[Section, str] = {
     "facts": "Facts",
 }
 SECTION_OF_TYPE: dict[str, Section] = {
-    "identity": "identity", "skill": "identity", "environment": "identity",
-    "preference": "preferences", "instruction": "preferences",
-    "project": "projects", "goal": "projects",
+    "identity": "identity",
+    "skill": "identity",
+    "environment": "identity",
+    "preference": "preferences",
+    "instruction": "preferences",
+    "project": "projects",
+    "goal": "projects",
     "relationship": "people",
-    "fact": "facts", "context": "facts", "custom": "facts",
+    "fact": "facts",
+    "context": "facts",
+    "custom": "facts",
 }
 ExtractionMethod = Literal[
     "llm_inference", "explicit_user_input", "api_export", "browser_extraction", "manual"
@@ -162,7 +177,7 @@ class Integrity(_Open):
 
 
 class MemoryStore(_Open):
-    schema_: Literal["portable-ai-memory"] = Field(default=PAM_SCHEMA, alias="schema")
+    schema_: Literal["portable-ai-memory"] = Field(default="portable-ai-memory", alias="schema")
     schema_version: str = PAM_VERSION
     spec_uri: str | None = PAM_SPEC_URI
     export_id: str | None = None
@@ -177,6 +192,7 @@ class MemoryStore(_Open):
 
 
 # --- hashing -------------------------------------------------------------------------
+
 
 def normalize_content(content: str) -> str:
     """PAM spec section 6.1 normalization."""
@@ -200,6 +216,7 @@ def now() -> datetime:
 
 
 # --- construction --------------------------------------------------------------------
+
 
 def make_memory(
     *,
@@ -246,8 +263,9 @@ def make_memory(
         content_hash=h,
         summary=summary,
         tags=clean_tags,
-        confidence=Confidence(initial=conf, current=conf, decay_model="none",
-                              last_reinforced=updated or created),
+        confidence=Confidence(
+            initial=conf, current=conf, decay_model="none", last_reinforced=updated or created
+        ),
         temporal=Temporal(created_at=created, updated_at=updated, valid_from=created),
         provenance=Provenance(
             platform=newest.platform if newest else "memferry",
@@ -281,7 +299,9 @@ def build_store(
     return finalize(store)
 
 
-def conversation_index(memories: list[Memory], conversations: list[Conversation]) -> list[dict[str, Any]]:
+def conversation_index(
+    memories: list[Memory], conversations: list[Conversation]
+) -> list[dict[str, Any]]:
     """PAM conversations_index for conversations that back at least one memory."""
     derived: dict[tuple[str, str], list[str]] = {}
     for m in memories:
@@ -296,21 +316,24 @@ def conversation_index(memories: list[Memory], conversations: list[Conversation]
         temporal: dict[str, Any] = {"created_at": c.date.isoformat()}
         if c.updated_at:
             temporal["updated_at"] = c.updated_at.isoformat()
-        out.append({
-            "id": c.id,
-            "platform": c.source,
-            "title": c.title,
-            "message_count": len(c.messages),
-            "temporal": temporal,
-            "derived_memories": sorted(set(derived[key])),
-        })
+        out.append(
+            {
+                "id": c.id,
+                "platform": c.source,
+                "title": c.title,
+                "message_count": len(c.messages),
+                "temporal": temporal,
+                "derived_memories": sorted(set(derived[key])),
+            }
+        )
     return out
 
 
 def finalize(store: MemoryStore) -> MemoryStore:
     """Recompute the PAM integrity block (RFC 8785 canonical JSON of memories, by id)."""
     dumped = [m.model_dump(mode="json", by_alias=True) for m in store.memories]
-    canonical = rfc8785.dumps(sorted(dumped, key=lambda m: m["id"]))
+    ordered: list[dict[str, Any]] = sorted(dumped, key=lambda m: str(m["id"]))
+    canonical = rfc8785.dumps(ordered)
     store.integrity = Integrity(
         checksum="sha256:" + hashlib.sha256(canonical).hexdigest(),
         total_memories=len(store.memories),
@@ -319,6 +342,7 @@ def finalize(store: MemoryStore) -> MemoryStore:
 
 
 # --- IO ------------------------------------------------------------------------------
+
 
 class FormatError(Exception):
     pass
@@ -332,8 +356,9 @@ def save_store(store: MemoryStore, path: str | Path, *, markdown: bool = True) -
     """Write ``memory.json`` and, next to it, the human-readable ``memory.md``."""
     path = Path(path)
     finalize(store)
-    path.write_text(json.dumps(store_to_dict(store), ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8")
+    path.write_text(
+        json.dumps(store_to_dict(store), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     written = [path]
     if markdown:
         md = path.with_suffix(".md")

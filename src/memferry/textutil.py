@@ -8,28 +8,43 @@ import unicodedata
 _WORD = re.compile(r"[^\W\d_][\w'’-]*", re.UNICODE)
 _APOSTROPHE_SUFFIX = re.compile(r"['’][^\W\d_]+$", re.UNICODE)
 
-STOPWORDS_EN = frozenset(
-    """a about above after again against all also am an and any are as at be because been
-    before being below between both but by can could did do does doing done down during each
-    else even every few for from further get got had has have having he her here hers him his
-    how i if in into is it its itself just like make me more most much my myself need no nor
-    not now of off on once only or other our ours out over own please really same say see she
-    should so some such than thank thanks that the their them then there these they this those
-    through to too under until up use used using very want was way we well were what when where
-    which while who whom why will with without would yes yet you your yours yourself ok okay
-    hi hello one two new also let lets i'm i've i'd it's don't can't doesn't what's that's
-    there's make made know think thing things something anything way get getting give go going
-    write help tell show explain create code file example question answer time day""".split()
+
+def _words(text: str) -> frozenset[str]:
+    return frozenset(text.split())
+
+
+STOPWORDS_EN = _words(
+    """
+    a about above after again against all also am an and any are as at be because been
+    before being below between both but by can could did do does doing done down during
+    each else even every few for from further get got had has have having he her here
+    hers him his how i if in into is it its itself just like make me more most much my
+    myself need no nor not now of off on once only or other our ours out over own please
+    really same say see she should so some such than thank thanks that the their them
+    then there these they this those through to too under until up use used using very
+    want was way we well were what when where which while who whom why will with without
+    would yes yet you your yours yourself ok okay hi hello one two new let lets i'm i've
+    i'd it's don't can't doesn't what's that's there's made know think thing things
+    something anything getting give go going write help tell show explain create code
+    file example question answer answers time day keep work works working best better
+    good great sure try trying tried look looks find found change changes add added
+    remove fix fixed issue problem error errors list short long first last next wanted
+    needs
+    """
 )
 
-STOPWORDS_TR = frozenset(
-    """acaba ama ancak artık aslında az bana bazı belki ben benden beni benim bir biraz biri
-    birkaç birşey biz bize bizi bu buna bunda bundan bunu bunun burada çok çünkü da daha de
-    defa diye eğer en gibi hem hep hepsi her hiç için ile ise işte kadar ki kim kimse mi mı mu
-    mü nasıl ne neden nerede nereye niçin niye o olan olarak oldu olduğu olsun on ona ondan onlar
-    onu onun orada öyle sadece sana sen senin siz şey şu şuna şunu tüm ve veya ya yani yap yapmak
-    yaz yardım lütfen merhaba teşekkür teşekkürler tamam evet hayır var yok değil gerek olur
-    olabilir nedir mısın misin musun müsün bunu şimdi sonra önce göre kendi""".split()
+STOPWORDS_TR = _words(
+    """
+    acaba ama ancak artık aslında az bana bazı belki ben benden beni benim bir biraz
+    biri birkaç birşey biz bize bizi bu buna bunda bundan bunu bunun burada çok çünkü da
+    daha de defa diye eğer en gibi hem hep hepsi her hiç için ile ise işte kadar ki kim
+    kimse mi mı mu mü nasıl ne neden nerede nereye niçin niye o olan olarak oldu olduğu
+    olsun on ona ondan onlar onu onun orada öyle sadece sana sen senin siz şey şu şuna
+    şunu tüm ve veya ya yani yap yapmak yaz yardım lütfen merhaba teşekkür teşekkürler
+    tamam evet hayır var yok değil gerek olur olabilir nedir mısın misin musun müsün
+    şimdi sonra önce göre kendi yapabilir yapar yapalım bakar bakabilir istiyorum lazım
+    hata sorun
+    """
 )
 
 STOPWORDS = STOPWORDS_EN | STOPWORDS_TR

@@ -27,13 +27,17 @@ from memferry.parsers._io import ExportError, ExportReader, parse_time
 
 CONVERSATION_FILES = r"conversations(-\d+)?\.json"
 _TEXT_TYPES = {"text", "multimodal_text"}
-_ROLES: dict[str, Role] = {"user": "user", "assistant": "assistant", "system": "system", "tool": "tool"}
+_ROLES: dict[str, Role] = {
+    "user": "user",
+    "assistant": "assistant",
+    "system": "system",
+    "tool": "tool",
+}
 
 
 def looks_like(data: Any) -> bool:
-    return (
-        isinstance(data, list)
-        and any(isinstance(c, dict) and isinstance(c.get("mapping"), dict) for c in data[:20])
+    return isinstance(data, list) and any(
+        isinstance(c, dict) and isinstance(c.get("mapping"), dict) for c in data[:20]
     )
 
 
@@ -55,7 +59,9 @@ def parse(reader: ExportReader) -> ParsedExport:
             try:
                 conv, natives = _parse_conversation(raw)
             except Exception as e:  # defensive: one bad conversation must not kill the run
-                result.warnings.append(f"{name}[{i}]: could not parse ({e.__class__.__name__}: {e})")
+                result.warnings.append(
+                    f"{name}[{i}]: could not parse ({e.__class__.__name__}: {e})"
+                )
                 continue
             for nm in natives:
                 if nm.text not in seen_instructions:
@@ -97,7 +103,9 @@ def _content_text(content: dict[str, Any]) -> str:
     if isinstance(parts, list):
         texts = [p for p in parts if isinstance(p, str)]
         # Some multimodal parts are dicts carrying text (e.g. {"text": ...}).
-        texts += [p["text"] for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str)]
+        texts += [
+            p["text"] for p in parts if isinstance(p, dict) and isinstance(p.get("text"), str)
+        ]
         return "\n".join(t for t in texts if t.strip()).strip()
     text = content.get("text")
     return text.strip() if isinstance(text, str) else ""
@@ -120,7 +128,8 @@ def _parse_conversation(raw: dict[str, Any]) -> tuple[Conversation, list[NativeM
         msg = node.get("message")
         if not isinstance(msg, dict):
             continue
-        content = msg.get("content") if isinstance(msg.get("content"), dict) else {}
+        raw_content = msg.get("content")
+        content: dict[str, Any] = raw_content if isinstance(raw_content, dict) else {}
         ctype = content.get("content_type")
         if ctype == "user_editable_context":
             natives.extend(_custom_instructions(content, conv))
