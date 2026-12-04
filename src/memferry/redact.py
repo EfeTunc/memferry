@@ -123,6 +123,10 @@ RULES: tuple[Rule, ...] = (
         ),
     ),
     Rule(
+        "POSTCODE",
+        re.compile(r"(?<![\w-])[A-Z]{1,2}\d[A-Z\d]? \d[ABD-HJLNP-UW-Z]{2}(?![\w-])"),
+    ),
+    Rule(
         "ADDRESS",
         re.compile(
             rf"\b\d{{1,5}}[A-Za-z]?\s+(?:[A-Z][\w.'-]*\s+){{1,4}}(?:{_STREET_EN})\b\.?"
