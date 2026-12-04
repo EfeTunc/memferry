@@ -25,7 +25,7 @@ The repository's `.gitignore` excludes `*.zip`, `exports/`, root-level `*.json` 
 memferry uses [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/memferry/memferry && cd memferry
+git clone https://github.com/EfeTunc/memferry && cd memferry
 ```
 
 ```bash

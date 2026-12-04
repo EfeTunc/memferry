@@ -42,9 +42,9 @@ llm = ["anthropic>=0.70", "openai>=1.50"]
 memferry = "memferry.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/memferry/memferry"
-Issues = "https://github.com/memferry/memferry/issues"
-Changelog = "https://github.com/memferry/memferry/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/EfeTunc/memferry"
+Issues = "https://github.com/EfeTunc/memferry/issues"
+Changelog = "https://github.com/EfeTunc/memferry/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [

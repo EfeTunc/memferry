@@ -30,5 +30,5 @@ First public release.
 - `merge` to deduplicate memories across assistants.
 - CLI: `inspect`, `extract`, `render`, `merge`.
 
-[Unreleased]: https://github.com/memferry/memferry/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/memferry/memferry/releases/tag/v0.1.0
+[Unreleased]: https://github.com/EfeTunc/memferry/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/EfeTunc/memferry/releases/tag/v0.1.0

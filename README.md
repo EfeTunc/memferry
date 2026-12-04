@@ -2,10 +2,10 @@
 
 **Take what ChatGPT, Claude and Gemini know about you, and bring it to any other assistant. Local-first and open source.**
 
-[![CI](https://github.com/memferry/memferry/actions/workflows/ci.yml/badge.svg)](https://github.com/memferry/memferry/actions/workflows/ci.yml)
+[![CI](https://github.com/EfeTunc/memferry/actions/workflows/ci.yml/badge.svg)](https://github.com/EfeTunc/memferry/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/memferry)](https://pypi.org/project/memferry/)
 [![Python](https://img.shields.io/pypi/pyversions/memferry)](https://pypi.org/project/memferry/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/EfeTunc/memferry/blob/main/LICENSE)
 
 <!-- DEMO: replace with an asciinema recording or GIF of the quickstart below.
      Record with: asciinema rec demo.cast && agg demo.cast docs/demo.gif -->
@@ -24,7 +24,7 @@ straight into another assistant's memory or custom-instruction settings.
 - **Shows its sources.** Every memory records the conversation and date it came from.
 - **Uses an open format.** The output is
   [Portable AI Memory (PAM) v1.0](https://portable-ai-memory.org/spec/v1.0), so other
-  tools can read it. See [docs/FORMAT.md](docs/FORMAT.md).
+  tools can read it. See [docs/FORMAT.md](https://github.com/EfeTunc/memferry/blob/main/docs/FORMAT.md).
 
 ## 30-second quickstart
 
@@ -121,7 +121,7 @@ Known gaps in what the assistants export (as of late 2026):
 - Keep your exports out of git. This repository's `.gitignore` excludes `*.zip`,
   `exports/` and JSON files in the root.
 
-See [SECURITY.md](SECURITY.md) for how to report a privacy or security problem.
+See [SECURITY.md](https://github.com/EfeTunc/memferry/blob/main/SECURITY.md) for how to report a privacy or security problem.
 
 ## Command reference
 
@@ -159,15 +159,15 @@ how many memories were left out. Use `--max-chars` to change a limit.
 PAM has no field for (section, extraction method, every source conversation) under
 `metadata.memferry`, which PAM explicitly allows. Any PAM-aware tool can read memferry
 output, and memferry can read any PAM file. The full profile is in
-[docs/FORMAT.md](docs/FORMAT.md).
+[docs/FORMAT.md](https://github.com/EfeTunc/memferry/blob/main/docs/FORMAT.md).
 
 ## Contributing
 
 Bug reports with a small *synthetic* example are the most helpful thing you can send.
 Never attach your real export. New parsers (Perplexity, Copilot, Grok…), more redaction
-patterns and more languages are very welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md)
+patterns and more languages are very welcome. Start with [CONTRIBUTING.md](https://github.com/EfeTunc/memferry/blob/main/CONTRIBUTING.md)
 and the issues labelled
-[good first issue](https://github.com/memferry/memferry/labels/good%20first%20issue).
+[good first issue](https://github.com/EfeTunc/memferry/labels/good%20first%20issue).
 
 ## Related projects
 
@@ -179,5 +179,5 @@ and the issues labelled
 
 ## License
 
-[MIT](LICENSE). The PAM JSON schema under `tests/data/` is Apache-2.0 (see the NOTICE file
+[MIT](https://github.com/EfeTunc/memferry/blob/main/LICENSE). The PAM JSON schema under `tests/data/` is Apache-2.0 (see the NOTICE file
 there).
