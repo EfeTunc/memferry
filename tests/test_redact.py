@@ -18,6 +18,11 @@ REDACTED = [
     ("key sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZ", "API_KEY"),
     ("aws AKIAIOSFODNN7EXAMPLE", "API_KEY"),
     ("gh ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef1234", "API_KEY"),
+    ("hook https://hooks.slack.com/services/T00000000/B00000000/" + "X" * 24, "API_KEY"),
+    ("oauth ya29.a0FAKEFAKEFAKEFAKEFAKEFAKE_fake-token", "API_KEY"),
+    ("bot MTAwMDAwMDAwMDAwMDAwMDAw.GAbCdE.abcdefghijklmnopqrstuvwxyz0", "API_KEY"),
+    ("DefaultEndpointsProtocol=https;AccountKey=" + "A" * 44 + "==;", "API_KEY"),
+    ("twilio SK" + "0123456789abcdef" * 2, "API_KEY"),
     ("token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMe", "JWT"),
     ("password=hunter2xyz", "SECRET"),
     ("şifre: gizli12345", "SECRET"),
@@ -38,6 +43,11 @@ KEPT = [
     "Kubernetes 1.29 cluster with 3 nodes on port 8080, PR 12345",
     "Benim adım Deniz, İzmir'de yaşıyorum.",
     "release 1.2.3.4.5 of the tool",
+    "see https://hooks.slack.com/services for webhook docs",  # no path ids
+    "the ya29 release notes",  # no dot-suffixed token
+    "AccountKey is the name of the field",  # no value
+    "SK0123 is a part number, SKU SK-9981",  # too short for a Twilio key
+    "talked to Mia.Jones.Smith about it",  # dots alone are not a Discord token
 ]
 
 
