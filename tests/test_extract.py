@@ -14,7 +14,9 @@ from memferry.redact import Redactor
 
 def conv(i: int, *texts: str, title: str = "t") -> Conversation:
     return Conversation(
-        id=f"c{i}", source="chatgpt", title=title,
+        id=f"c{i}",
+        source="chatgpt",
+        title=title,
         created_at=datetime(2025, 1, 1 + i, tzinfo=timezone.utc),
         messages=[Message(role="user", text=t) for t in texts],
     )
@@ -24,43 +26,60 @@ def contents(convs: list[Conversation]) -> list[str]:
     return [m.content for m in explicit_statements(convs)]
 
 
-@pytest.mark.parametrize(("text", "expected", "type_"), [
-    ("Remember that I use Neovim on macOS.", "I use Neovim on macOS", "fact"),
-    ("Please keep in mind that I prefer tea over coffee.", "I prefer tea over coffee", "preference"),
-    ("My name is Deniz Kaya.", "User's name is Deniz Kaya.", "identity"),
-    ("Call me Den.", "Prefers to be called Den.", "identity"),
-    ("I work as a nurse in Izmir.", "Works as a nurse in Izmir.", "identity"),
-    ("I work at Globex.", "Works at Globex.", "identity"),
-    ("I live in Ankara.", "Lives in Ankara.", "identity"),
-    ("I prefer metric units.", "Prefers metric units.", "preference"),
-    ("My wife is named Elif.", "User's wife is Elif.", "relationship"),
-    ("My dog, Pamuk, is sick.", "User's dog is Pamuk.", "relationship"),
-    ("I'm working on Lighthouse.", "Working on Lighthouse.", "project"),
-    ("From now on, always answer in Turkish.", "From now on, always answer in Turkish.",
-     "instruction"),
-    ("Always respond with code first.", "Always respond with code first.", "instruction"),
-    # Turkish
-    ("Benim adım Deniz.", "User's name is Deniz.", "identity"),
-    ("İzmir'de yaşıyorum.", "Lives in İzmir.", "identity"),
-    ("Veri mühendisi olarak çalışıyorum.", "Works as Veri mühendisi.", "identity"),
-    ("Hatırla: kahveyi şekersiz içerim.", "Kahveyi şekersiz içerim", "fact"),
-    ("Eşim Elif hafta sonu geliyor, bunu unutma.", "Eşim Elif hafta sonu geliyor", "relationship"),
-    ("Bundan sonra cevapları Türkçe yaz.", "Bundan sonra cevapları Türkçe yaz.", "instruction"),
-    ("Kısa cevapları tercih ederim.", "Prefers Kısa cevapları.", "preference"),
-])
+@pytest.mark.parametrize(
+    ("text", "expected", "type_"),
+    [
+        ("Remember that I use Neovim on macOS.", "I use Neovim on macOS", "fact"),
+        (
+            "Please keep in mind that I prefer tea over coffee.",
+            "I prefer tea over coffee",
+            "preference",
+        ),
+        ("My name is Deniz Kaya.", "User's name is Deniz Kaya.", "identity"),
+        ("Call me Den.", "Prefers to be called Den.", "identity"),
+        ("I work as a nurse in Izmir.", "Works as a nurse in Izmir.", "identity"),
+        ("I work at Globex.", "Works at Globex.", "identity"),
+        ("I live in Ankara.", "Lives in Ankara.", "identity"),
+        ("I prefer metric units.", "Prefers metric units.", "preference"),
+        ("My wife is named Elif.", "User's wife is Elif.", "relationship"),
+        ("My dog, Pamuk, is sick.", "User's dog is Pamuk.", "relationship"),
+        ("I'm working on Lighthouse.", "Working on Lighthouse.", "project"),
+        (
+            "From now on, always answer in Turkish.",
+            "From now on, always answer in Turkish.",
+            "instruction",
+        ),
+        ("Always respond with code first.", "Always respond with code first.", "instruction"),
+        # Turkish
+        ("Benim adım Deniz.", "User's name is Deniz.", "identity"),
+        ("İzmir'de yaşıyorum.", "Lives in İzmir.", "identity"),
+        ("Veri mühendisi olarak çalışıyorum.", "Works as Veri mühendisi.", "identity"),
+        ("Hatırla: kahveyi şekersiz içerim.", "Kahveyi şekersiz içerim", "fact"),
+        (
+            "Eşim Elif hafta sonu geliyor, bunu unutma.",
+            "Eşim Elif hafta sonu geliyor",
+            "relationship",
+        ),
+        ("Bundan sonra cevapları Türkçe yaz.", "Bundan sonra cevapları Türkçe yaz.", "instruction"),
+        ("Kısa cevapları tercih ederim.", "Prefers Kısa cevapları.", "preference"),
+    ],
+)
 def test_explicit_patterns(text: str, expected: str, type_: str) -> None:
     mems = explicit_statements([conv(0, text)])
     assert [(m.content, m.type) for m in mems][:1] == [(expected, type_)]
     assert mems[0].ext["method"] == "explicit"
 
 
-@pytest.mark.parametrize("text", [
-    "I'm a bit tired today.",
-    "What is my name in Python's os module?",
-    "my name is lowercase noun",  # names must be capitalized
-    "How do I remember things better?",
-    "I am a",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I'm a bit tired today.",
+        "What is my name in Python's os module?",
+        "my name is lowercase noun",  # names must be capitalized
+        "How do I remember things better?",
+        "I am a",
+    ],
+)
 def test_explicit_patterns_ignore(text: str) -> None:
     assert contents([conv(0, text)]) == []
 
@@ -75,9 +94,13 @@ def test_long_pastes_are_ignored() -> None:
 
 
 def test_assistant_text_is_not_evidence() -> None:
-    c = Conversation(id="c", source="claude", messages=[
-        Message(role="assistant", text="My name is Claude."),
-    ])
+    c = Conversation(
+        id="c",
+        source="claude",
+        messages=[
+            Message(role="assistant", text="My name is Claude."),
+        ],
+    )
     assert explicit_statements([c]) == []
 
 
@@ -88,9 +111,11 @@ def test_classify() -> None:
 
 
 def test_topics_group_related_conversations() -> None:
-    convs = [conv(i, f"kubernetes helm deploy {i}") for i in range(4)] + \
-            [conv(10 + i, f"sourdough bread baking {i}") for i in range(4)] + \
-            [conv(20, "unrelated one-off question about taxes")]
+    convs = (
+        [conv(i, f"kubernetes helm deploy {i}") for i in range(4)]
+        + [conv(10 + i, f"sourdough bread baking {i}") for i in range(4)]
+        + [conv(20, "unrelated one-off question about taxes")]
+    )
     found = topics(convs)
     labels = [set(t.terms) for t in found]
     assert any({"kubernetes", "helm"} & s for s in labels)

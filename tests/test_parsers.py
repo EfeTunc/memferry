@@ -30,8 +30,12 @@ def test_chatgpt_zip_detected_and_parsed(chatgpt_zip: Path) -> None:
 def test_chatgpt_follows_current_node_branch(tmp_path: Path) -> None:
     path = fx.write_chatgpt_zip(tmp_path / "x.zip", [fx.cg_branched(current="a3")])
     msgs = _texts(load_export(path))[0]
-    assert msgs == [("user", "NEW prompt about dogs"), ("assistant", "NEW answer"),
-                    ("user", "follow-up"), ("assistant", "final answer")]
+    assert msgs == [
+        ("user", "NEW prompt about dogs"),
+        ("assistant", "NEW answer"),
+        ("user", "follow-up"),
+        ("assistant", "final answer"),
+    ]
     assert all("OLD" not in t for _, t in msgs)  # the abandoned branch is gone
     assert all(r != "system" for r, _ in msgs)
 
@@ -67,14 +71,31 @@ def test_chatgpt_skips_non_prose_content(tmp_path: Path) -> None:
     m = {
         "root": fx.cg_node("root", None, ["u"], None),
         "u": fx.cg_node("u", "root", ["code"], "user", "plot this", fx.T0),
-        "code": fx.cg_node("code", "u", ["tool"], "assistant", "print(1)", fx.T0 + 1,
-                           content_type="code", recipient="python"),
-        "tool": fx.cg_node("tool", "code", ["think"], "tool", "1", fx.T0 + 2,
-                           content_type="execution_output"),
-        "think": fx.cg_node("think", "tool", ["hidden"], "assistant", "hmm", fx.T0 + 3,
-                            content_type="thoughts"),
-        "hidden": fx.cg_node("hidden", "think", ["a"], "user", "secret system bit", fx.T0 + 4,
-                             metadata={"is_visually_hidden_from_conversation": True}),
+        "code": fx.cg_node(
+            "code",
+            "u",
+            ["tool"],
+            "assistant",
+            "print(1)",
+            fx.T0 + 1,
+            content_type="code",
+            recipient="python",
+        ),
+        "tool": fx.cg_node(
+            "tool", "code", ["think"], "tool", "1", fx.T0 + 2, content_type="execution_output"
+        ),
+        "think": fx.cg_node(
+            "think", "tool", ["hidden"], "assistant", "hmm", fx.T0 + 3, content_type="thoughts"
+        ),
+        "hidden": fx.cg_node(
+            "hidden",
+            "think",
+            ["a"],
+            "user",
+            "secret system bit",
+            fx.T0 + 4,
+            metadata={"is_visually_hidden_from_conversation": True},
+        ),
         "a": fx.cg_node("a", "hidden", [], "assistant", "Here is the plot.", fx.T0 + 5),
     }
     conv = {"id": "c", "title": "t", "create_time": fx.T0, "current_node": "a", "mapping": m}
@@ -95,19 +116,26 @@ def test_chatgpt_multimodal_parts_and_nulls(tmp_path: Path) -> None:
 
 
 def test_chatgpt_custom_instructions_become_native_memories(tmp_path: Path) -> None:
-    wrapped = ("The user provided the following information about themselves. ...\n"
-               "User profile:\n```I am a data engineer in Izmir.```")
+    wrapped = (
+        "The user provided the following information about themselves. ...\n"
+        "User profile:\n```I am a data engineer in Izmir.```"
+    )
     m = {
         "root": fx.cg_node("root", None, ["ctx"], None),
-        "ctx": fx.cg_node("ctx", "root", ["u"], "user", t=fx.T0,
-                          content_type="user_editable_context",
-                          context={"user_profile": wrapped,
-                                   "user_instructions": "Be brief."}),
+        "ctx": fx.cg_node(
+            "ctx",
+            "root",
+            ["u"],
+            "user",
+            t=fx.T0,
+            content_type="user_editable_context",
+            context={"user_profile": wrapped, "user_instructions": "Be brief."},
+        ),
         "u": fx.cg_node("u", "ctx", [], "user", "hello", fx.T0 + 1),
     }
     conv = {"id": "c", "title": "t", "create_time": fx.T0, "current_node": "u", "mapping": m}
     # Same instructions in two conversations must not be duplicated.
-    conv2 = json.loads(json.dumps(conv) .replace('"c"', '"c2"'))
+    conv2 = json.loads(json.dumps(conv).replace('"c"', '"c2"'))
     ex = load_export(fx.write_chatgpt_zip(tmp_path / "x.zip", [conv, conv2]))
     texts = sorted(n.text for n in ex.native_memories)
     assert texts == ["Be brief.", "I am a data engineer in Izmir."]
@@ -116,8 +144,12 @@ def test_chatgpt_custom_instructions_become_native_memories(tmp_path: Path) -> N
 
 def test_chatgpt_bad_entries_become_warnings(tmp_path: Path) -> None:
     good = fx.cg_linear("ok", "ok", [("user", "fine message")])
-    bad = {"id": "bad", "mapping": {"x": {"id": "x", "parent": None, "children": [],
-                                          "message": {"author": "not-a-dict"}}}}
+    bad = {
+        "id": "bad",
+        "mapping": {
+            "x": {"id": "x", "parent": None, "children": [], "message": {"author": "not-a-dict"}}
+        },
+    }
     path = fx.write_chatgpt_zip(tmp_path / "x.zip", [good, "junk", bad])
     ex = load_export(path)
     assert len(ex.conversations) == 1
@@ -155,19 +187,24 @@ def test_claude_dir(claude_dir: Path) -> None:
 
 def test_claude_per_file_projects_and_missing_memories(tmp_path: Path) -> None:
     convs = [fx.cl_conversation("c", "n", [fx.cl_message("m", "human", "hello there")])]
-    projects = [{"uuid": "p1", "name": "Alpha", "description": ""},
-                {"uuid": "p2", "name": "Starter", "is_starter_project": True}]
+    projects = [
+        {"uuid": "p1", "name": "Alpha", "description": ""},
+        {"uuid": "p2", "name": "Starter", "is_starter_project": True},
+    ]
     root = fx.write_claude_dir(tmp_path / "c", convs, projects=projects, per_file_projects=True)
     ex = load_export(root)
     assert [n.text for n in ex.native_memories] == ["Project 'Alpha'"]
 
 
 def test_claude_text_field_fallback_and_empty_messages(tmp_path: Path) -> None:
-    msgs = [fx.cl_message("a", "human", "plain text only", blocks=[]),
-            fx.cl_message("b", "assistant", "", blocks=[]),
-            {"uuid": "c", "sender": "system", "text": "ignored"}]
-    root = fx.write_claude_dir(tmp_path / "c", [fx.cl_conversation("x", "", msgs),
-                                                fx.cl_conversation("empty", "e", [])])
+    msgs = [
+        fx.cl_message("a", "human", "plain text only", blocks=[]),
+        fx.cl_message("b", "assistant", "", blocks=[]),
+        {"uuid": "c", "sender": "system", "text": "ignored"},
+    ]
+    root = fx.write_claude_dir(
+        tmp_path / "c", [fx.cl_conversation("x", "", msgs), fx.cl_conversation("empty", "e", [])]
+    )
     ex = load_export(root)
     assert len(ex.conversations) == 1
     assert ex.conversations[0].title is None
@@ -200,10 +237,13 @@ def test_gemini_variants_grouped_by_conversation(takeout_dir: Path) -> None:
 
 
 def test_gemini_localized_filename_and_day_grouping(tmp_path: Path) -> None:
-    entries = [fx.gm_prompted(None, "2025-05-01T08:00:00Z", "Merhaba, nasılsın?", "<b>İyiyim</b>"),
-               fx.gm_prompted(None, "2025-05-01T09:00:00Z", "Bugün hava nasıl?", "Güneşli")]
-    root = fx.write_takeout(tmp_path, entries, filename="Etkinliklerim.json",
-                            folder="Gemini Uygulamaları")
+    entries = [
+        fx.gm_prompted(None, "2025-05-01T08:00:00Z", "Merhaba, nasılsın?", "<b>İyiyim</b>"),
+        fx.gm_prompted(None, "2025-05-01T09:00:00Z", "Bugün hava nasıl?", "Güneşli"),
+    ]
+    root = fx.write_takeout(
+        tmp_path, entries, filename="Etkinliklerim.json", folder="Gemini Uygulamaları"
+    )
     ex = load_export(root)
     assert len(ex.conversations) == 1
     assert ex.conversations[0].id == "gemini-day-2025-05-01"
@@ -212,9 +252,15 @@ def test_gemini_localized_filename_and_day_grouping(tmp_path: Path) -> None:
 
 
 def test_gemini_unreadable_entries_warn(tmp_path: Path) -> None:
-    entries = [{"header": "Gemini Apps", "title": "Used Gemini Apps", "time": "2025-01-01T00:00:00Z",
-                "products": ["Gemini Apps"]},
-               fx.gm_details("z", "2025-01-01T00:00:00Z", "hello", "hi")]
+    entries = [
+        {
+            "header": "Gemini Apps",
+            "title": "Used Gemini Apps",
+            "time": "2025-01-01T00:00:00Z",
+            "products": ["Gemini Apps"],
+        },
+        fx.gm_details("z", "2025-01-01T00:00:00Z", "hello", "hi"),
+    ]
     ex = load_export(fx.write_takeout(tmp_path, entries))
     assert len(ex.conversations) == 1
     assert any("no readable" in w for w in ex.warnings)
@@ -269,13 +315,16 @@ def test_bom_is_tolerated(tmp_path: Path) -> None:
 # --- helpers ------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("value", "expected"), [
-    (1735689600, "2025-01-01T00:00:00+00:00"),
-    ("1735689600.5", "2025-01-01T00:00:00.500000+00:00"),
-    ("2025-01-01T00:00:00Z", "2025-01-01T00:00:00+00:00"),
-    ("2025-01-01T03:00:00+03:00", "2025-01-01T03:00:00+03:00"),
-    ("2025-01-01T00:00:00", "2025-01-01T00:00:00+00:00"),
-])
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1735689600, "2025-01-01T00:00:00+00:00"),
+        ("1735689600.5", "2025-01-01T00:00:00.500000+00:00"),
+        ("2025-01-01T00:00:00Z", "2025-01-01T00:00:00+00:00"),
+        ("2025-01-01T03:00:00+03:00", "2025-01-01T03:00:00+03:00"),
+        ("2025-01-01T00:00:00", "2025-01-01T00:00:00+00:00"),
+    ],
+)
 def test_parse_time(value: object, expected: str) -> None:
     result = parse_time(value)
     assert result is not None and result.isoformat() == expected
@@ -287,5 +336,7 @@ def test_parse_time_rejects(value: object) -> None:
 
 
 def test_html_to_text() -> None:
-    assert html_to_text("<p>Hello&nbsp;<b>Deniz</b></p><ul><li>one</li><li>two</li></ul>") == \
-        "Hello\xa0Deniz\none\ntwo"
+    assert (
+        html_to_text("<p>Hello&nbsp;<b>Deniz</b></p><ul><li>one</li><li>two</li></ul>")
+        == "Hello\xa0Deniz\none\ntwo"
+    )

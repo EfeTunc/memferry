@@ -22,18 +22,29 @@ from memferry.schema import (
     to_markdown,
 )
 
-PAM_SCHEMA = json.loads((Path(__file__).parent / "data" / "portable-ai-memory.schema.json")
-                        .read_text(encoding="utf-8"))
+PAM_SCHEMA = json.loads(
+    (Path(__file__).parent / "data" / "portable-ai-memory.schema.json").read_text(encoding="utf-8")
+)
 
 
 def src(platform: str = "chatgpt", ref: str = "c1", day: int = 1) -> SourceRef:
-    return SourceRef(platform=platform, conversation_ref=ref, title=f"chat {ref}",
-                     date=datetime(2025, 1, day, tzinfo=timezone.utc))
+    return SourceRef(
+        platform=platform,
+        conversation_ref=ref,
+        title=f"chat {ref}",
+        date=datetime(2025, 1, day, tzinfo=timezone.utc),
+    )
 
 
 def mem(content: str, type_: str = "fact", conf: float = 0.8, **kw):  # type: ignore[no-untyped-def]
-    return make_memory(type=type_, content=content, sources=kw.pop("sources", [src()]),  # type: ignore[arg-type]
-                       method=kw.pop("method", "explicit"), confidence=conf, **kw)
+    return make_memory(
+        type=type_,
+        content=content,
+        sources=kw.pop("sources", [src()]),  # type: ignore[arg-type]
+        method=kw.pop("method", "explicit"),
+        confidence=conf,
+        **kw,
+    )
 
 
 def validate(store_dict: dict) -> None:  # type: ignore[type-arg]
@@ -47,15 +58,20 @@ def test_content_hash_matches_pam_normalization() -> None:
     assert normalize_content("  Hello   WORLD\n") == "hello world"
     assert content_hash("Hello world") == content_hash("  hello   WORLD ")
     # PAM spec, section 6: sha256 of the normalized UTF-8 text.
-    assert content_hash("x") == "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    assert (
+        content_hash("x")
+        == "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    )
 
 
 def test_store_is_valid_pam(tmp_path: Path) -> None:
-    store = build_store([
-        mem("Prefers tea.", "preference", tags=["Drinks", "tea!", ""]),
-        mem("Kahveyi şekersiz içer.", "fact"),
-        mem("User's sister is Ece.", "relationship"),
-    ])
+    store = build_store(
+        [
+            mem("Prefers tea.", "preference", tags=["Drinks", "tea!", ""]),
+            mem("Kahveyi şekersiz içer.", "fact"),
+            mem("User's sister is Ece.", "relationship"),
+        ]
+    )
     d = store_to_dict(store)
     validate(d)
     assert d["schema"] == "portable-ai-memory" and d["schema_version"] == "1.0"
@@ -97,13 +113,19 @@ def test_foreign_pam_fields_survive(tmp_path: Path) -> None:
     validate(out)
 
 
-@pytest.mark.parametrize(("payload", "message"), [
-    ("{nope", "cannot read JSON"),
-    ('{"schema": "something-else"}', "not a Portable AI Memory"),
-    ('{"schema": "portable-ai-memory", "schema_version": "2.0", "owner": {"id": "x"}, '
-     '"memories": []}', "unsupported"),
-    ('{"schema": "portable-ai-memory", "schema_version": "1.0", "memories": []}', "invalid"),
-])
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        ("{nope", "cannot read JSON"),
+        ('{"schema": "something-else"}', "not a Portable AI Memory"),
+        (
+            '{"schema": "portable-ai-memory", "schema_version": "2.0", "owner": {"id": "x"}, '
+            '"memories": []}',
+            "unsupported",
+        ),
+        ('{"schema": "portable-ai-memory", "schema_version": "1.0", "memories": []}', "invalid"),
+    ],
+)
 def test_load_rejects(tmp_path: Path, payload: str, message: str) -> None:
     (tmp_path / "bad.json").write_text(payload)
     with pytest.raises(FormatError, match=message):
@@ -149,16 +171,29 @@ def test_combine_keeps_numbers_apart() -> None:
 def test_merge_stores_rebuilds_index(tmp_path: Path) -> None:
     from memferry.models import Conversation, Message
 
-    c1 = Conversation(id="a", source="chatgpt", title="A",
-                      created_at=datetime(2025, 1, 1, tzinfo=timezone.utc),
-                      messages=[Message(role="user", text="hi")])
-    c2 = Conversation(id="b", source="claude", title="B",
-                      created_at=datetime(2025, 2, 1, tzinfo=timezone.utc),
-                      messages=[Message(role="user", text="hi")])
+    c1 = Conversation(
+        id="a",
+        source="chatgpt",
+        title="A",
+        created_at=datetime(2025, 1, 1, tzinfo=timezone.utc),
+        messages=[Message(role="user", text="hi")],
+    )
+    c2 = Conversation(
+        id="b",
+        source="claude",
+        title="B",
+        created_at=datetime(2025, 2, 1, tzinfo=timezone.utc),
+        messages=[Message(role="user", text="hi")],
+    )
     s1 = build_store([mem("Lives in Izmir.", "identity", sources=[src("chatgpt", "a")])], [c1])
-    s2 = build_store([mem("Lives in Izmir.", "identity", sources=[src("claude", "b")]),
-                      mem("Has a cat.", sources=[src("claude", "b")])], [c2],
-                     owner_id="owner-2")
+    s2 = build_store(
+        [
+            mem("Lives in Izmir.", "identity", sources=[src("claude", "b")]),
+            mem("Has a cat.", sources=[src("claude", "b")]),
+        ],
+        [c2],
+        owner_id="owner-2",
+    )
     merged = merge_stores([s1, s2])
     assert merged.owner.id == s1.owner.id
     assert len(merged.memories) == 2
@@ -177,17 +212,19 @@ def test_merge_requires_input() -> None:
 
 
 def big_store():  # type: ignore[no-untyped-def]
-    mems = [mem("Always answer in Turkish.", "instruction", conf=0.95),
-            mem("User's name is Deniz.", "identity", conf=0.95),
-            mem("Working on Lighthouse.", "project", conf=0.7),
-            mem("User's wife is Elif.", "relationship", conf=0.75)]
+    mems = [
+        mem("Always answer in Turkish.", "instruction", conf=0.95),
+        mem("User's name is Deniz.", "identity", conf=0.95),
+        mem("Working on Lighthouse.", "project", conf=0.7),
+        mem("User's wife is Elif.", "relationship", conf=0.75),
+    ]
     mems += [mem(f"Low priority trivia number {i} " + "x" * 80, conf=0.4) for i in range(60)]
     return build_store(mems)
 
 
 def test_render_chatgpt_respects_field_limits() -> None:
     r = render(big_store(), "chatgpt")
-    assert [h for h, _ in r.blocks][0].startswith("What would you like")
+    assert r.blocks[0][0].startswith("What would you like")
     about, how = r.blocks[0][1], r.blocks[1][1]
     assert len(about) <= 1500 and len(how) <= 1500
     assert "Always answer in Turkish." in how and "Always answer" not in about
