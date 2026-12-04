@@ -266,6 +266,106 @@ def test_gemini_unreadable_entries_warn(tmp_path: Path) -> None:
     assert any("no readable" in w for w in ex.warnings)
 
 
+# --- Microsoft Copilot ----------------------------------------------------------------
+
+
+def test_copilot_activity_csv_quoted_multiline_and_zip(tmp_path: Path) -> None:
+    rows = [
+        {
+            "Conversation": "Synthetic, planning",
+            "Time": "2026-02-17T14:36:11Z",
+            "Author": "user",
+            "Message": "First line\nSecond line, with a comma",
+        },
+        {
+            "Conversation": "Synthetic, planning",
+            "Time": "2026-02-17T14:37:11Z",
+            "Author": "AI",
+            "Message": "A synthetic answer",
+        },
+    ]
+    root = fx.write_copilot_dir(tmp_path / "copilot", activity_rows=rows)
+    archive = tmp_path / "copilot.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        for path in root.rglob("*.csv"):
+            z.write(path, path.name)
+
+    ex = load_export(archive)
+    assert ex.source == "copilot"
+    assert len(ex.conversations) == 1
+    conv = ex.conversations[0]
+    assert conv.title == "Synthetic, planning"
+    assert [(m.role, m.text) for m in conv.messages] == [
+        ("user", "First line\nSecond line, with a comma"),
+        ("assistant", "A synthetic answer"),
+    ]
+    assert conv.created_at is not None and conv.created_at.year == 2026
+    assert conv.updated_at == conv.messages[1].created_at
+    assert ex.warnings == []
+
+
+def test_copilot_chat_csv_us_timestamps_and_session_split(tmp_path: Path) -> None:
+    rows = [
+        {
+            "ChatName": "Synthetic chat",
+            "CreatedAt": "2/17/2026 09:00:00 +00:00",
+            "Author": "user",
+            "MessageContent": "Morning question",
+        },
+        {
+            "ChatName": "Synthetic chat",
+            "CreatedAt": "2/17/2026 09:01:00 +00:00",
+            "Author": "Copilot",
+            "MessageContent": "Morning answer",
+        },
+        {
+            "ChatName": "Synthetic chat",
+            "CreatedAt": "2/17/2026 10:00:00 +00:00",
+            "Author": "user",
+            "MessageContent": "Later question",
+        },
+    ]
+    ex = load_export(fx.write_copilot_dir(tmp_path, chat_rows=rows))
+    assert len(ex.conversations) == 2
+    assert [len(c.messages) for c in ex.conversations] == [2, 1]
+    first = ex.conversations[0]
+    assert first.messages[0].created_at is not None
+    assert first.messages[0].created_at.month == 2
+    assert first.messages[0].created_at.day == 17
+    assert first.messages[0].created_at.hour == 9
+    assert first.messages[1].role == "assistant"
+    assert ex.conversations[1].messages[0].text == "Later question"
+
+
+def test_copilot_empty_header_only_csv(tmp_path: Path) -> None:
+    ex = load_export(fx.write_copilot_dir(tmp_path, activity_rows=[]))
+    assert ex.source == "copilot"
+    assert ex.conversations == []
+    assert ex.warnings == []
+
+
+def test_copilot_bad_row_warns_and_valid_row_survives(tmp_path: Path) -> None:
+    rows = [
+        {
+            "Conversation": "Synthetic",
+            "Time": "not-a-time",
+            "Author": "user",
+            "Message": "Keep this message",
+        },
+        {
+            "Conversation": "Synthetic",
+            "Time": "2026-02-17T14:36:11Z",
+            "Author": "AI",
+            "Message": "",
+        },
+    ]
+    ex = load_export(fx.write_copilot_dir(tmp_path, activity_rows=rows))
+    assert len(ex.conversations) == 1
+    assert [m.text for m in ex.conversations[0].messages] == ["Keep this message"]
+    assert ex.conversations[0].created_at is None
+    assert any("unrecognized timestamps" in w for w in ex.warnings)
+
+
 # --- detection and malformed input --------------------------------------------------
 
 

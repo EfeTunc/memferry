@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
 from memferry.models import ParsedExport, Source
-from memferry.parsers import chatgpt, claude, gemini
+from memferry.parsers import chatgpt, claude, copilot, gemini
 from memferry.parsers._io import ExportError, ExportReader
 
 __all__ = ["ExportError", "detect_source", "load_export"]
@@ -15,6 +15,7 @@ _PARSERS: dict[str, Callable[[ExportReader], ParsedExport]] = {
     "chatgpt": chatgpt.parse,
     "claude": claude.parse,
     "gemini": gemini.parse,
+    "copilot": copilot.parse,
 }
 
 
@@ -33,6 +34,15 @@ def detect_source(reader: ExportReader) -> Source:
             return "claude"
         if basenames & {"chat.html", "user.json", "message_feedback.json"}:
             return "chatgpt"
+    for name in reader.find(r".+\.csv"):
+        try:
+            rows = reader.read_csv(name)
+        except ExportError:
+            if copilot.is_known_filename(name):
+                return "copilot"
+            continue
+        if copilot.looks_like(rows) or (not rows.fieldnames and copilot.is_known_filename(name)):
+            return "copilot"
     for name in reader.json_names():
         try:
             if gemini.looks_like(reader.read_json(name)):
@@ -41,8 +51,8 @@ def detect_source(reader: ExportReader) -> Source:
             continue
     raise ExportError(
         f"Could not tell which assistant {reader.path} came from. Expected a ChatGPT or "
-        "Claude export (with conversations.json) or a Google Takeout with Gemini activity "
-        "in JSON format. Pass --source to force one."
+        "Claude export (with conversations.json), Google Takeout Gemini activity in JSON "
+        "format, or Copilot activity CSV files. Pass --source to force one."
     )
 
 

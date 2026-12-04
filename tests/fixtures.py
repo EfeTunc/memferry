@@ -7,6 +7,7 @@ numbers that card networks and banks publish for examples.
 
 from __future__ import annotations
 
+import csv
 import json
 import zipfile
 from pathlib import Path
@@ -162,6 +163,34 @@ def write_claude_dir(
                 (root / "projects" / f"{p['uuid']}.json").write_text(json.dumps(p))
         else:
             (root / "projects.json").write_text(json.dumps(projects), encoding="utf-8")
+    return root
+
+
+# --- Microsoft Copilot (Privacy Dashboard CSV) ----------------------------------------
+
+COPILOT_ACTIVITY_FIELDS = ["Conversation", "Time", "Author", "Message"]
+COPILOT_CHAT_FIELDS = ["CreatedAt", "MessageContent", "Author", "ChatName"]
+
+
+def write_copilot_csv(path: Path, rows: list[dict[str, str]], layout: str = "activity") -> Path:
+    fields = COPILOT_ACTIVITY_FIELDS if layout == "activity" else COPILOT_CHAT_FIELDS
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def write_copilot_dir(
+    root: Path,
+    activity_rows: list[dict[str, str]] | None = None,
+    chat_rows: list[dict[str, str]] | None = None,
+) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    if activity_rows is not None:
+        write_copilot_csv(root / "copilot-activity-history.csv", activity_rows, "activity")
+    if chat_rows is not None:
+        write_copilot_csv(root / "copilot-chat-activity.csv", chat_rows, "chat")
     return root
 
 

@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Source = Literal["chatgpt", "claude", "gemini"]
+Source = Literal["chatgpt", "claude", "gemini", "copilot"]
 Role = Literal["user", "assistant", "system", "tool"]
 NativeKind = Literal["instruction", "context", "project"]
 
