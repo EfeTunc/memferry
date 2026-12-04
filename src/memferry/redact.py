@@ -18,7 +18,7 @@ Validator = Callable[[str], bool]
 
 def _luhn(value: str) -> bool:
     digits = [int(c) for c in value if c.isdigit()]
-    if not 13 <= len(digits) <= 19:
+    if not 13 <= len(digits) <= 19 or len(set(digits)) == 1:  # 0000... passes Luhn
         return False
     total = 0
     for i, d in enumerate(reversed(digits)):
@@ -117,7 +117,10 @@ RULES: tuple[Rule, ...] = (
         _phone,
     ),
     Rule(
-        "IP", re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b")
+        "IP",
+        re.compile(
+            r"(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])"
+        ),
     ),
     Rule(
         "ADDRESS",

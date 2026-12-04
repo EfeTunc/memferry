@@ -29,7 +29,8 @@ _REL_TR = (
     r"eşim|karım|kocam|sevgilim|annem|babam|oğlum|kızım|kardeşim|ablam|abim|patronum|"
     r"müdürüm|yöneticim|arkadaşım|iş arkadaşım|ortağım|hocam|danışmanım|kedim|köpeğim"
 )
-_NOT_ROLES = {"bit", "little", "lot", "big", "huge", "fan", "bit of", "beginner at"}
+# "I'm a bit tired", "I'm a big fan of ..." are not job titles.
+_NOT_ROLES = {"bit", "little", "lot", "big", "huge", "fan", "total", "complete", "real"}
 
 
 @dataclass(frozen=True)
@@ -263,9 +264,9 @@ def _valid(pat: Pattern, type_: MemoryType, captured: str) -> bool:
         return False
     if pat.type is None:  # free-form "remember ..." statement: keep as written
         return True
-    if type_ == "identity" and fold(captured) in _NOT_ROLES:
-        return False
     first = fold(captured.split()[0]) if captured.split() else ""
+    if type_ == "identity" and first in _NOT_ROLES:
+        return False
     return not (type_ in ("identity", "relationship") and first in STOPWORDS)
 
 
