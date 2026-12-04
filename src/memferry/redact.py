@@ -90,6 +90,16 @@ RULES: tuple[Rule, ...] = (
             r"(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{36})\b"
         ),
     ),
+    Rule(
+        "API_KEY",
+        re.compile(
+            r"https://hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{16,}"
+            r"|\bya29\.[A-Za-z0-9_-]{20,}"
+            r"|\b[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}\b"
+            r"|\bSK[0-9a-fA-F]{32}\b"
+            r"|(?i:AccountKey)=[A-Za-z0-9+/]{40,}={0,2}"
+        ),
+    ),
     Rule("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")),
     Rule(
         "SECRET",
