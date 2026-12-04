@@ -25,6 +25,12 @@ REDACTED = [
     ("TC kimlik 10000000146", "NATIONAL_ID"),
     ("ssn 123-45-6789", "SSN"),
     ("server at 192.168.1.20", "IP"),
+    ("call 030 12345678", "PHONE"),
+    ("mobile 07700 900123", "PHONE"),
+    ("London SW1A 1AA", "POSTCODE"),
+    ("post to EC1A 1BB please", "POSTCODE"),
+    ("office M1 1AE, Manchester", "POSTCODE"),
+    ("CR2 6XH", "POSTCODE"),
     ("I live at 221B Baker Street, London", "ADDRESS"),
     ("Adres: Atatürk Mahallesi Cumhuriyet Caddesi No: 12 D: 3", "ADDRESS"),
     ("-----BEGIN RSA PRIVATE KEY-----\nMIIabc\n-----END RSA PRIVATE KEY-----", "PRIVATE_KEY"),
@@ -38,6 +44,9 @@ KEPT = [
     "Kubernetes 1.29 cluster with 3 nodes on port 8080, PR 12345",
     "Benim adım Deniz, İzmir'de yaşıyorum.",
     "release 1.2.3.4.5 of the tool",
+    "certified to ISO 9001 and ISO 27001",
+    "order ids ORD-2024-0042 and A1 2BC9",
+    "build 1809 of Windows 10, v2.1 rc1",
 ]
 
 
