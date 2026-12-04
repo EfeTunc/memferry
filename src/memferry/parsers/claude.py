@@ -146,8 +146,10 @@ def _project_memories(projects: list[dict[str, Any]]) -> list[NativeMemory]:
             out.append(
                 NativeMemory(
                     source="claude",
-                    kind="instruction",
-                    text=prompt.strip(),
+                    # Project instructions apply inside that project only, so they are kept
+                    # as project context rather than as a global preference.
+                    kind="project",
+                    text=f"In the '{name}' project the user asked: {prompt.strip()}",
                     ref=str(p.get("uuid") or "") or None,
                     label=f"Claude project instructions: {name}",
                     created_at=parse_time(p.get("created_at")),

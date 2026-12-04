@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 from memferry.schema import Memory, MemoryStore, SourceRef, build_store, content_hash
-from memferry.textutil import content_words
+from memferry.textutil import STOPWORDS, fold
 
 _METHOD_RANK = {"native": 4, "explicit": 3, "llm": 2, "heuristic": 1}
 NEAR_DUPLICATE = 0.8
+
+
+def _words(text: str) -> set[str]:
+    """Words and numbers that carry meaning ("Python 3" and "Python 2" must differ)."""
+    return {w for w in re.findall(r"\w+", fold(text)) if w not in STOPWORDS}
 
 
 def _similar(a: set[str], b: set[str]) -> float:
@@ -67,7 +73,7 @@ def combine(memories: Iterable[Memory], threshold: float = NEAR_DUPLICATE) -> li
 
     kept: list[tuple[Memory, set[str]]] = []
     for m in sorted(by_hash.values(), key=lambda m: -m.score):
-        words = set(content_words(m.content))
+        words = _words(m.content)
         for i, (k, kwords) in enumerate(kept):
             if k.section == m.section and _similar(words, kwords) >= threshold:
                 if _better(m, k):

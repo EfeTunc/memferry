@@ -273,11 +273,17 @@ def run(
 ) -> list[Memory]:
     chunks = make_chunks(conversations)
     candidates: list[Memory] = []
+    failures: list[str] = []
     for n, ch in enumerate(chunks, start=1):
         progress(f"map {n}/{len(chunks)}")
         try:
             data = _call(provider, cache, MAP_SYSTEM, ch.text, MAP_SCHEMA)
         except (ProviderError, json.JSONDecodeError) as e:
+            failures.append(str(e))
+            if len(failures) == n == 3 or len(failures) == len(chunks):
+                # Nothing works (provider down, bad key, unknown model): stop, don't
+                # quietly write an empty memory file.
+                raise ProviderError(f"every LLM call failed so far; last error: {e}") from e
             warn(f"chunk {n} skipped: {e}")
             continue
         for item in data.get("memories", []):
