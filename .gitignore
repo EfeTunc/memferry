@@ -1,0 +1,25 @@
+# --- Personal data: never commit real exports or generated memories ---
+*.zip
+exports/
+/*.json
+memory*.md
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
