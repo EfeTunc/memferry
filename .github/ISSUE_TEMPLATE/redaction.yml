@@ -1,0 +1,33 @@
+name: Redaction pattern
+description: Personal data that should be removed but isn't (or something removed by mistake)
+labels: [redaction]
+body:
+  - type: markdown
+    attributes:
+      value: Use **fake** values that follow the real format, like published test numbers.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options: [Missed (should be redacted), False positive (redacted by mistake)]
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Data format
+      placeholder: German phone numbers, UK postcodes, Stripe restricted keys…
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Fake examples
+      description: A few made-up strings in this format, and look-alikes that must NOT be redacted.
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Format reference (optional)
+      description: A link to the standard or documentation, if there is one (checksums help).

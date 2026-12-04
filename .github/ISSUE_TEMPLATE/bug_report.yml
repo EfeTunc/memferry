@@ -1,0 +1,46 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach your real export or paste real conversations, even redacted.**
+        If the bug depends on the data, build a tiny synthetic example with the same structure.
+  - type: input
+    id: version
+    attributes:
+      label: memferry version
+      description: Output of `memferry --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Which export?
+      options: [ChatGPT, Claude, Gemini (Takeout), Not export-related]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command and output
+      description: The command you ran and the full error. Check the output for personal data before pasting.
+      render: shell
+  - type: textarea
+    id: sample
+    attributes:
+      label: Synthetic example (optional)
+      description: The smallest made-up JSON that reproduces the problem.
+      render: json
+  - type: input
+    id: env
+    attributes:
+      label: OS and Python version
+      placeholder: macOS 15, Python 3.12

@@ -1,0 +1,40 @@
+name: Export format changed / not recognized
+description: An assistant's export has a shape memferry doesn't read
+labels: [parser, export-format]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vendors change their export formats without notice, and these reports help a lot.
+        Describe the **structure** only, using made-up values. Never paste real content.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Assistant
+      options: [ChatGPT, Claude, Gemini (Takeout), Other]
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When did you request the export?
+      placeholder: 2026-12
+  - type: textarea
+    id: files
+    attributes:
+      label: File list in the zip
+      description: For example `unzip -l export.zip`. File names only.
+      render: text
+  - type: textarea
+    id: shape
+    attributes:
+      label: Structure with fake values
+      description: Keep the keys and nesting, replace every value.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: memferry output
+      render: shell
