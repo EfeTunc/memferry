@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `render --to agents-md` produces a short Markdown section for coding assistants.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.
