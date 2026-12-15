@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -276,6 +277,29 @@ def render_cmd(
         )
     for note in result.notes:
         err.print(f"[dim]{note}[/]")
+
+
+@app.command()
+def validate(file: Path) -> None:
+    """Check a Portable AI Memory v1.0 JSON file offline."""
+    from memferry.validation import validation_errors
+
+    try:
+        data = json.loads(file.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        typer.echo(f"Cannot read JSON: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    try:
+        errors = validation_errors(data)
+    except ModuleNotFoundError as exc:
+        if exc.name != "jsonschema":
+            raise
+        raise _fail("Install with pip install 'memferry\\[validate]'.") from exc
+    if errors:
+        for error in errors:
+            typer.echo(error, err=True)
+        raise typer.Exit(code=1)
+    typer.echo("Valid Portable AI Memory v1.0")
 
 
 @app.command()

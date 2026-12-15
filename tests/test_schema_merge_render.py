@@ -21,10 +21,9 @@ from memferry.schema import (
     store_to_dict,
     to_markdown,
 )
+from memferry.validation import pam_schema
 
-PAM_SCHEMA = json.loads(
-    (Path(__file__).parent / "data" / "portable-ai-memory.schema.json").read_text(encoding="utf-8")
-)
+PAM_SCHEMA = pam_schema()
 
 
 def src(platform: str = "chatgpt", ref: str = "c1", day: int = 1) -> SourceRef:

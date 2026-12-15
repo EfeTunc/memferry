@@ -160,3 +160,59 @@ def test_llm_yes_flag_and_failure(
 def test_llm_unknown_provider(runner: CliRunner, chatgpt_zip: Path) -> None:
     r = run(runner, "extract", chatgpt_zip, "--llm", "-p", "nope")
     assert r.exit_code == 1 and "Unknown provider" in r.output
+
+
+def test_validate_store_and_missing_required_field(runner: CliRunner, tmp_path: Path) -> None:
+    from memferry.schema import build_store, store_to_dict
+
+    path = tmp_path / "store.json"
+    data = store_to_dict(build_store([]))
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert run(runner, "validate", path).exit_code == 0
+
+    del data["owner"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = run(runner, "validate", path)
+    assert result.exit_code != 0
+    assert "$" in result.output and "owner" in result.output
+
+
+def test_validate_profile_rules(runner: CliRunner, tmp_path: Path) -> None:
+    from memferry.schema import SourceRef, build_store, make_memory, store_to_dict
+
+    memory = make_memory(
+        type="skill",
+        content="Uses Python.",
+        method="explicit",
+        confidence=0.8,
+        sources=[SourceRef(platform="chatgpt")],
+    )
+    data = store_to_dict(build_store([memory]))
+    path = tmp_path / "memory.json"
+    metadata = data["memories"][0]["metadata"]
+    profile = metadata["memferry"]
+    profile["future_key"] = True
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert run(runner, "validate", path).exit_code == 0
+
+    profile.update(section="people", mentions=0, method="unknown", terms=[7])
+    del profile["profile_version"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = run(runner, "validate", path)
+    assert result.exit_code == 1
+    for key in ("section", "mentions", "method", "terms", "profile_version"):
+        assert key in result.output
+    assert "$.memories[0].metadata.memferry" in result.output
+    assert "Uses Python" not in result.output
+
+    del metadata["memferry"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert run(runner, "validate", path).exit_code == 0
+
+
+def test_validate_malformed_json(runner: CliRunner, tmp_path: Path) -> None:
+    path = tmp_path / "invalid.json"
+    path.write_text("{", encoding="utf-8")
+    result = run(runner, "validate", path)
+    assert result.exit_code == 1
+    assert "Cannot read JSON" in result.output
