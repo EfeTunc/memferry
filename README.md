@@ -140,6 +140,12 @@ memferry validate FILE                    check PAM v1.0 offline (pip install 'm
 memferry merge A.json B.json ... -o FILE  deduplicate and merge
 ```
 
+Install the optional validator with `pip install 'memferry[validate]'`. Run
+`memferry validate memory.json` to check the file against the bundled PAM
+schema. It also checks [profile fields](docs/FORMAT.md#31-metadatamemferry)
+when present. Invalid files produce JSON paths on stderr and exit code 1.
+The command runs offline and leaves the file unchanged.
+
 ### Paste limits
 
 | Target | Limit used | Where to paste |
