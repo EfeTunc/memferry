@@ -160,3 +160,18 @@ def test_llm_yes_flag_and_failure(
 def test_llm_unknown_provider(runner: CliRunner, chatgpt_zip: Path) -> None:
     r = run(runner, "extract", chatgpt_zip, "--llm", "-p", "nope")
     assert r.exit_code == 1 and "Unknown provider" in r.output
+
+
+def test_validate_store_and_missing_required_field(runner: CliRunner, tmp_path: Path) -> None:
+    from memferry.schema import build_store, store_to_dict
+
+    path = tmp_path / "store.json"
+    data = store_to_dict(build_store([]))
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert run(runner, "validate", path).exit_code == 0
+
+    del data["owner"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = run(runner, "validate", path)
+    assert result.exit_code != 0
+    assert "$" in result.output and "owner" in result.output

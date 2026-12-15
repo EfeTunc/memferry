@@ -1047,6 +1047,9 @@ llm = [
 openai = [
     { name = "openai" },
 ]
+validate = [
+    { name = "jsonschema" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -1062,6 +1065,7 @@ requires-dist = [
     { name = "anthropic", marker = "extra == 'anthropic'", specifier = ">=0.70" },
     { name = "anthropic", marker = "extra == 'llm'", specifier = ">=0.70" },
     { name = "httpx", specifier = ">=0.27" },
+    { name = "jsonschema", marker = "extra == 'validate'", specifier = ">=4.26.0" },
     { name = "openai", marker = "extra == 'llm'", specifier = ">=1.50" },
     { name = "openai", marker = "extra == 'openai'", specifier = ">=1.50" },
     { name = "pydantic", specifier = ">=2.6" },
@@ -1069,7 +1073,7 @@ requires-dist = [
     { name = "rich", specifier = ">=13.7" },
     { name = "typer", specifier = ">=0.12" },
 ]
-provides-extras = ["anthropic", "openai", "llm"]
+provides-extras = ["validate", "anthropic", "openai", "llm"]
 
 [package.metadata.requires-dev]
 dev = [

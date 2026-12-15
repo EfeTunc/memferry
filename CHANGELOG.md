@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Check Portable AI Memory files offline with `memferry validate FILE` and the `validate` extra.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.
