@@ -14,8 +14,8 @@ from typing import Literal
 
 from memferry.schema import SECTION_TITLES, SECTIONS, Memory, MemoryStore, Section, to_markdown
 
-Target = Literal["claude", "chatgpt", "gemini", "markdown"]
-TARGETS: tuple[Target, ...] = ("claude", "chatgpt", "gemini", "markdown")
+Target = Literal["claude", "chatgpt", "gemini", "agents-md", "markdown"]
+TARGETS: tuple[Target, ...] = ("claude", "chatgpt", "gemini", "agents-md", "markdown")
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,7 @@ LIMITS: dict[Target, Limit] = {
     "chatgpt": Limit(1500, True, "Settings > Personalization > Custom instructions (each field)"),
     "claude": Limit(8000, False, "Claude settings, memory import (exact menu path may differ)"),
     "gemini": Limit(4000, False, "Gemini settings, Saved info (exact menu path may differ)"),
+    "agents-md": Limit(3000, False, "the user section of AGENTS.md or CLAUDE.md after review"),
     "markdown": Limit(None, True, "any assistant that accepts a file or long paste"),
 }
 
@@ -113,6 +114,18 @@ def render(store: MemoryStore, target: Target, max_chars: int | None = None) -> 
             ("How would you like ChatGPT to respond?", how),
         ]
         out.kept, out.dropped = k1 + k2, d1 + d2
+    elif target == "agents-md":
+        # The identity section also contains personal details such as the user's name.
+        allowed = [
+            m for m in mems if m.type in ("preference", "instruction", "skill", "environment")
+        ]
+        text, out.kept, out.dropped = _fill(
+            allowed, ("preferences", "identity"), limit, "## About the user", grouped=False
+        )
+        out.blocks = [("Coding assistant instructions", text if out.kept else "")]
+        out.notes.append(
+            "Review the text for personal information before sharing or committing it."
+        )
     elif target == "claude":
         header = (
             "Here is what my previous AI assistants learned about me. Please remember "
@@ -124,7 +137,11 @@ def render(store: MemoryStore, target: Target, max_chars: int | None = None) -> 
         text, out.kept, out.dropped = _fill(mems, SECTIONS, limit, "", bullet="", grouped=False)
         out.blocks = [("Add to Gemini Saved info (one line per entry)", text)]
 
-    if not limit_info.verified and max_chars is None:
+    if target == "agents-md" and max_chars is None:
+        out.notes.append(
+            f"Default budget: {limit_info.chars} characters. Override with --max-chars."
+        )
+    elif not limit_info.verified and max_chars is None:
         out.notes.append(
             f"{target} does not publish a size limit for this box; memferry assumed "
             f"{limit_info.chars} characters. Use --max-chars to change it."

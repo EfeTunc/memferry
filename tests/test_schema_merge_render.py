@@ -222,6 +222,39 @@ def big_store():  # type: ignore[no-untyped-def]
     return build_store(mems)
 
 
+def test_agents_md_only_includes_coding_context() -> None:
+    store = build_store(
+        [
+            mem("Prefer short replies.", "preference"),
+            mem("Run tests.", "instruction"),
+            mem("Knows Go.", "skill"),
+            mem("Uses Linux.", "environment"),
+            mem("A friend is Alex.", "relationship", conf=1.0),
+            mem("Name is Robin.", "identity"),
+            mem("Lives in London.", "fact"),
+            mem("Working on Atlas.", "project"),
+        ]
+    )
+    result = render(store, "agents-md")
+    assert result.text.splitlines()[0] == "## About the user"
+    assert set(result.text.splitlines()[1:]) == {
+        "- Prefer short replies.",
+        "- Run tests.",
+        "- Knows Go.",
+        "- Uses Linux.",
+    }
+    assert (result.kept, result.dropped) == (4, 0)
+
+
+def test_agents_md_budget_includes_heading() -> None:
+    store = build_store([mem("x" * 3000, "preference")])
+    result = render(store, "agents-md")
+    assert result.text == ""
+    assert result.dropped == 1
+    assert render(store, "agents-md", max_chars=3100).kept == 1
+    assert render(big_store(), "agents-md", max_chars=5).text == ""
+
+
 def test_render_chatgpt_respects_field_limits() -> None:
     r = render(big_store(), "chatgpt")
     assert r.blocks[0][0].startswith("What would you like")

@@ -45,8 +45,8 @@ memferry render memory.json --to claude
 ```
 
 `extract` writes `memory.json` (machine-readable) and `memory.md` (for you to read and
-edit). `render` prints text ready to paste. Swap `--to claude` for `chatgpt`, `gemini`
-or `markdown`.
+edit). `render` prints text ready to paste. Swap `--to claude` for `chatgpt`, `gemini`,
+`agents-md` or `markdown`.
 
 Have exports from more than one assistant? Extract each one, then merge them:
 
@@ -135,7 +135,7 @@ memferry extract <export>... -o FILE      write FILE (.json) and FILE (.md)
     --redact / --no-redact                strip personal data (default: on)
     --yes                                 don't ask before paid API calls
     --source chatgpt|claude|gemini        skip auto-detection
-memferry render FILE --to claude|chatgpt|gemini|markdown [-o OUT] [--max-chars N]
+memferry render FILE --to claude|chatgpt|gemini|agents-md|markdown [-o OUT] [--max-chars N]
 memferry merge A.json B.json ... -o FILE  deduplicate and merge
 ```
 
@@ -146,7 +146,12 @@ memferry merge A.json B.json ... -o FILE  deduplicate and merge
 | `chatgpt` | 1,500 characters per field (two fields) | Settings → Personalization → Custom instructions |
 | `claude` | 8,000 characters (*unverified*) | Claude's memory import in settings |
 | `gemini` | 4,000 characters (*unverified*) | Gemini's Saved info, one line per entry |
+| `agents-md` | 3,000 characters by default | An “About the user” section for AGENTS.md or CLAUDE.md |
 | `markdown` | none | anywhere that accepts a file or long text |
+
+`agents-md` selects active preferences, instructions, skills and environment entries.
+It excludes relationships, personal identity entries, facts and projects by type.
+Review the text before committing it. Even a preference can contain personal details.
 
 When the memories don't fit, memferry keeps the most important ones first. Confident
 memories (0.8 or higher) from every section come before less certain ones. Within each
