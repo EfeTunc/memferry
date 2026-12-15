@@ -1,4 +1,4 @@
-"""Small, dependency-free text helpers that handle Turkish and English."""
+"""Small, dependency-free text helpers that handle Turkish, German and English."""
 
 from __future__ import annotations
 
@@ -47,7 +47,19 @@ STOPWORDS_TR = _words(
     """
 )
 
+STOPWORDS_DE = _words(
+    """
+    ab aber als am an antworte arbeite auch auf aus bei bin bitte das dass dein deine dem
+    den der des die dir du ein eine einem einen es für habe heißt heiße heisse ich im in
+    ist jetzt kann kein keine man mein meine merk merke mich mir mit nach nicht noch nur
+    oder sich sie sind so über und von vor was wenn werde wie wir wohne zu zum zur
+    """
+)
+
+# Keep the original name filter separate: German articles such as "den"
+# can also be names in an English introduction.
 STOPWORDS = STOPWORDS_EN | STOPWORDS_TR
+_TOPIC_STOPWORDS = STOPWORDS | STOPWORDS_DE
 
 _TR_CHARS = set("çğıöşüÇĞİÖŞÜ")
 
@@ -68,18 +80,24 @@ def tokens(text: str) -> list[str]:
 
 
 def content_words(text: str) -> list[str]:
-    return [t for t in tokens(text) if t not in STOPWORDS and len(t) > 2]
+    return [t for t in tokens(text) if t not in _TOPIC_STOPWORDS and len(t) > 2]
 
 
 def detect_language(text: str) -> str | None:
-    """Very rough en/tr guess, used only for the optional PAM ``metadata.language``."""
+    """Very rough en/tr/de guess, used only for the optional PAM ``metadata.language``."""
     if not text.strip():
         return None
     toks = tokens(text)
     if not toks:
         return None
-    tr_score = sum(1 for t in toks if t in STOPWORDS_TR) + 2 * sum(c in _TR_CHARS for c in text)
+    tr_words = sum(1 for t in toks if t in STOPWORDS_TR)
+    tr_score = tr_words + 2 * sum(c in _TR_CHARS for c in text)
     en_score = sum(1 for t in toks if t in STOPWORDS_EN)
+    # ö and ü are shared with Turkish. Require German word evidence before
+    # discounting these characters and leave ambiguous English phrases alone.
+    de_score = sum(1 for t in toks if t in STOPWORDS_DE)
+    if de_score >= 2 and de_score > max(en_score, tr_words):
+        return "de"
     if tr_score > en_score:
         return "tr"
     if en_score > 0:

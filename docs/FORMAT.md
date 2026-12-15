@@ -60,7 +60,7 @@ Each memory is a PAM `MemoryObject`. memferry fills the fields as follows:
 | `provenance.conversation_ref` | id of that conversation in the original export |
 | `provenance.extraction_method` | `api_export` (native), `explicit_user_input` (explicit), `llm_inference` (llm), `null` (heuristic) |
 | `provenance.extractor` | `"memferry/<version>"` |
-| `metadata.language` | optional BCP 47 tag; memferry only guesses `en` or `tr` |
+| `metadata.language` | optional BCP 47 tag; memferry guesses `en`, `tr` or `de` |
 | `metadata.memferry` | the profile block (§3.1) |
 
 ### 3.1 `metadata.memferry`
