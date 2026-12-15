@@ -10,6 +10,7 @@ from memferry.extract.heuristic import classify, explicit_statements, topics
 from memferry.models import Conversation, Message
 from memferry.parsers import load_export
 from memferry.redact import Redactor
+from memferry.textutil import content_words, detect_language
 
 
 def conv(i: int, *texts: str, title: str = "t") -> Conversation:
@@ -36,6 +37,11 @@ def contents(convs: list[Conversation]) -> list[str]:
             "preference",
         ),
         ("My name is Deniz Kaya.", "User's name is Deniz Kaya.", "identity"),
+        ("Ich heiße Jörg Müller.", "User's name is Jörg Müller.", "identity"),
+        ("Ich wohne in Köln.", "Lives in Köln.", "identity"),
+        ("Ich arbeite als Ärztin.", "Works as Ärztin.", "identity"),
+        ("Merk dir: Ich nutze Vim.", "Ich nutze Vim", "fact"),
+        ("Ab jetzt antworte bitte kurz.", "Ab jetzt antworte bitte kurz.", "instruction"),
         ("Call me Den.", "Prefers to be called Den.", "identity"),
         ("I work as a nurse in Izmir.", "Works as a nurse in Izmir.", "identity"),
         ("I work at Globex.", "Works at Globex.", "identity"),
@@ -78,6 +84,11 @@ def test_explicit_patterns(text: str, expected: str, type_: str) -> None:
         "my name is lowercase noun",  # names must be capitalized
         "How do I remember things better?",
         "I am a",
+        "Weißt du, wie ich heiße?",
+        "Ich heiße dich willkommen.",
+        "Ich wohne in Berlin?",
+        "Ab jetzt ist es dunkel.",
+        "Ich arbeite als ob es kein Morgen gäbe.",
     ],
 )
 def test_explicit_patterns_ignore(text: str) -> None:
@@ -162,3 +173,9 @@ def test_since_filter(chatgpt_zip: Path) -> None:
 def test_no_redact_keeps_text(chatgpt_zip: Path) -> None:
     convs, _ = prepare([load_export(chatgpt_zip)], Redactor(enabled=False))
     assert any("jane.roe@example.org" in m.text for c in convs for m in c.messages)
+
+
+def test_german_topic_words_and_language() -> None:
+    assert content_words("Bitte merk dir die Docker Beispiele") == ["docker", "beispiele"]
+    assert detect_language("Ich wohne in Köln und arbeite als Ärztin.") == "de"
+    assert detect_language("Ich heiße Jörg.") == "de"

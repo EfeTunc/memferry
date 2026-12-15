@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Recognize German self-introductions, locations, jobs, memory requests and standing instructions offline.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.

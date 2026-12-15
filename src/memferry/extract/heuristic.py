@@ -80,6 +80,37 @@ PATTERNS: tuple[Pattern, ...] = (
         0.85,
         lambda s, m: _cap(m),
     ),
+    # --- German: explicit statements only, avoiding questions and quoted examples -------
+    _p(
+        r"^(?:bitte\s+)?merke? dir(?:,? dass|[:,])?\s+(?P<x>[^?]{8,300})$",
+        None,
+        0.9,
+        lambda s, m: _cap(m),
+    ),
+    _p(
+        r"^ich (?:heiße|heisse) "
+        r"(?P<x>(?-i:[A-ZÄÖÜ][\w'’-]+(?:\s+[A-ZÄÖÜ][\w'’-]+)?))[.!]?$",
+        "identity",
+        0.9,
+        lambda s, m: f"User's name is {_cap(m)}.",
+    ),
+    _p(
+        r"^ich wohne in (?P<x>(?-i:[A-ZÄÖÜ][\w-]*(?: [A-ZÄÖÜ][\w-]*)*))[.!]?$",
+        "identity",
+        0.85,
+        lambda s, m: f"Lives in {_cap(m)}.",
+    ),
+    _p(
+        r"^ich arbeite als (?P<x>(?-i:[A-ZÄÖÜ][\w-]+(?: [A-ZÄÖÜ][\w-]+)*))[.!]?$",
+        "identity",
+        0.8,
+        lambda s, m: f"Works as {_cap(m)}.",
+    ),
+    _p(
+        r"^ab jetzt[:,]?\s+(?:bitte\s+)?(?:antworte|schreibe?|nutze|erkläre)\b[^?]{3,250}$",
+        "instruction",
+        0.85,
+    ),
     # --- standing instructions ---------------------------------------------------------
     _p(
         r"\b(?:from now on|going forward|in (?:all )?future (?:answers|replies|chats))\b.{5,250}",
